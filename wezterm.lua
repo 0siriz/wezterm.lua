@@ -3,26 +3,37 @@ local keybinds = require('keybinds')
 local mousebinds = require('mousebinds')
 local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabline.wez")
 
+local is_macos = wezterm.target_triple:find('darwin') ~= nil
+
 local config = {}
 
 -- Font
-config.font = wezterm.font({
-	family = 'MonaspiceNe Nerd Font',
-	harfbuzz_features = {
-		'calt',
-		'clig',
-		'liga',
-		-- 'ss01',
-		-- 'ss02',
-		-- 'ss03',
-		-- 'ss04',
-		-- 'ss05',
-		-- 'ss06',
-		-- 'ss07',
-		-- 'ss08'
-	}
-})
-config.font_size = 12
+local font_families = {
+	{
+		family = 'MonaspiceNe Nerd Font',
+		harfbuzz_features = {
+			'calt',
+			'clig',
+			'liga',
+			-- 'ss01',
+			-- 'ss02',
+			-- 'ss03',
+			-- 'ss04',
+			-- 'ss05',
+			-- 'ss06',
+			-- 'ss07',
+			-- 'ss08'
+		}
+	},
+}
+
+if is_macos then
+	table.insert(font_families, 'Menlo')
+	table.insert(font_families, 'Apple Color Emoji')
+end
+
+config.font = wezterm.font_with_fallback(font_families)
+config.font_size = is_macos and 14 or 12
 config.warn_about_missing_glyphs = false
 
 -- Misc
@@ -35,6 +46,14 @@ config.inactive_pane_hsb = {
 }
 config.hyperlink_rules = wezterm.default_hyperlink_rules()
 config.scrollback_lines = 3500
+
+-- macOS
+if is_macos then
+	config.native_macos_fullscreen_mode = false
+	config.max_fps = 120
+	config.send_composed_key_when_left_alt_is_pressed = false
+	config.send_composed_key_when_right_alt_is_pressed = true
+end
 
 -- Color
 config.colors = wezterm.color.load_scheme(wezterm.config_dir .. '/colors/rose-pine.toml')
@@ -115,7 +134,14 @@ config.tab_bar_at_bottom = true
 config.tab_max_width = 32
 config.show_new_tab_button_in_tab_bar = false
 config.status_update_interval = 500
-config.window_decorations = 'NONE'
+config.window_decorations = is_macos and 'TITLE|RESIZE' or 'NONE'
+
+if is_macos then
+	config.integrated_title_button_style = 'MacOsNative'
+	config.integrated_title_button_alignment = 'Left'
+	config.initial_cols = 80
+	config.initial_rows = 24
+end
 config.adjust_window_size_when_changing_font_size = false
 config.colors.tab_bar = config.colors.tab_bar or {}
 config.colors.tab_bar.background = require('tabline.config').theme.normal_mode.c.bg

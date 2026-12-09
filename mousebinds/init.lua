@@ -1,6 +1,8 @@
 local wezterm = require('wezterm')
 local act = wezterm.action
 
+local is_macos = wezterm.target_triple:find('darwin') ~= nil
+
 local M = {}
 M.mouse_bindings = {
 	{
@@ -36,37 +38,37 @@ M.mouse_bindings = {
 	{
 		event = { Down = { streak = 1, button = 'Middle' } },
 		mods = 'NONE',
-		action = act.PasteFrom('PrimarySelection'),
+		action = act.PasteFrom(is_macos and 'Clipboard' or 'PrimarySelection'),
 	},
 	{
 		event = { Up = { streak = 1, button = 'Left' } },
 		mods = 'NONE',
-		action = act.CompleteSelectionOrOpenLinkAtMouseCursor('PrimarySelection'),
+		action = act.CompleteSelectionOrOpenLinkAtMouseCursor('ClipboardAndPrimarySelection'),
 	},
 	{
 		event = { Up = { streak = 2, button = 'Left' } },
 		mods = 'NONE',
-		action = act.CompleteSelection('PrimarySelection'),
+		action = act.CompleteSelection('ClipboardAndPrimarySelection'),
 	},
 	{
 		event = { Up = { streak = 3, button = 'Left' } },
 		mods = 'NONE',
-		action = act.CompleteSelection('PrimarySelection'),
+		action = act.CompleteSelection('ClipboardAndPrimarySelection'),
 	},
 	{
 		event = { Up = { streak = 1, button = 'Left' } },
 		mods = 'SHIFT',
-		action = act.CompleteSelectionOrOpenLinkAtMouseCursor('PrimarySelection'),
+		action = act.CompleteSelectionOrOpenLinkAtMouseCursor('ClipboardAndPrimarySelection'),
 	},
 	{
 		event = { Up = { streak = 1, button = 'Left' } },
 		mods = 'ALT',
-		action = act.CompleteSelection('PrimarySelection'),
+		action = act.CompleteSelection('ClipboardAndPrimarySelection'),
 	},
 	{
 		event = { Up = { streak = 1, button = 'Left' } },
 		mods = 'SHIFT|ALT',
-		action = act.CompleteSelection('PrimarySelection'),
+		action = act.CompleteSelection('ClipboardAndPrimarySelection'),
 	},
 	{
 		event = { Drag = { streak = 1, button = 'Left' } },
@@ -104,6 +106,18 @@ M.mouse_bindings = {
 		mods = 'NONE',
 		action = act.ScrollByLine(3),
 		alt_screen = false,
+	},
+	{
+		event = { Down = { streak = 1, button = { WheelUp = 1 } } },
+		mods = 'NONE',
+		action = act.SendKey({ key = 'UpArrow' }),
+		alt_screen = true,
+	},
+	{
+		event = { Down = { streak = 1, button = { WheelDown = 1 } } },
+		mods = 'NONE',
+		action = act.SendKey({ key = 'DownArrow' }),
+		alt_screen = true,
 	},
 }
 

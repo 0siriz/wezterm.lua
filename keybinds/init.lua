@@ -1,6 +1,8 @@
 local wezterm = require('wezterm')
 local act = wezterm.action
 
+local is_macos = wezterm.target_triple:find('darwin') ~= nil
+
 local M = {}
 
 M.leader = {
@@ -8,6 +10,11 @@ M.leader = {
 	mods = 'CTRL',
 	timeout_milliseconds = 1000,
 }
+
+-- On macOS, Ctrl+Space is the input-source shortcut, so don't use it as a
+-- second chord after the leader.
+local launcher_key = is_macos and 'f' or 'Space'
+local launcher_mods = is_macos and 'LEADER' or 'LEADER|CTRL'
 
 local function extend(tbl, other)
 	for _, value in ipairs(other) do
@@ -55,8 +62,8 @@ M.keys = {
 		}
 	},
 	{
-		key = 'Space',
-		mods = 'LEADER|CTRL',
+		key = launcher_key,
+		mods = launcher_mods,
 		action = act.ShowLauncherArgs {
 			flags = 'FUZZY|TABS|WORKSPACES|DOMAINS|LAUNCH_MENU_ITEMS',
 			title = 'Launcher'
@@ -69,6 +76,10 @@ extend(M.keys, require('keybinds.clipboard'))
 extend(M.keys, require('keybinds.panes'))
 extend(M.keys, require('keybinds.tabs'))
 extend(M.keys, require('keybinds.workspaces'))
+
+if is_macos then
+	extend(M.keys, require('keybinds.macos'))
+end
 
 M.key_tables = {
 	resize_mode = require('keybinds.tables.resize_mode'),
